@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+status/current.json
+test-results/
+playwright-report/
+.playwright-mcp/
+.env*
+.DS_Store
