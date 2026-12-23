@@ -1,0 +1,193 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { readFileSync, readdirSync } from 'node:fs'
+
+const origin = { passing: 'http://localhost:4611', failing: 'http://localhost:4612', stale: 'http://localhost:4613' }
+const made = state => Date.parse(JSON.parse(readFileSync(`test/fixtures/${state}.json`, 'utf8')).generated_at)
+const HOUR = 60 * 60 * 1000
+const CV = '/meeko-estores-cv.pdf'
+
+// The clock is set before the page loads, so the fixtures never age.
+async function open(page, state = 'passing', age = HOUR, path = '/') {
+  await page.clock.install({ time: made(state) + age })
+  await page.goto(origin[state] + path)
+  await page.evaluate(() => document.fonts.ready)
+}
+
+const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+// Sizes as drawn, so lettering inside a scaled drawing is measured too.
+const smallText = page => page.evaluate(() => {
+  const found = []
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    const text = walker.currentNode.textContent.trim()
+    const element = walker.currentNode.parentElement
+    if (!text || element.closest('script,style,title,desc') || !element.getClientRects().length) continue
+    const scale = element instanceof SVGElement ? element.getScreenCTM().a : 1
+    const size = parseFloat(getComputedStyle(element).fontSize) * scale
+    if (size < 13) found.push(`${text} (${size.toFixed(1)}px)`)
+  }
+  return found
+})
+
+for (const state of ['passing', 'failing']) {
+  for (const width of [320, 375, 768, 1280]) {
+    test(`${state} at ${width}: no sideways scroll, 44px targets, no small text`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await open(page, state)
+      expect(await sideways(page)).toBe(0)
+      const small = await page.locator('a:visible, button:visible').evaluateAll(all => all
+        .map(e => [e.textContent.trim(), e.getBoundingClientRect()])
+        .filter(([, r]) => r.width < 43.9 || r.height < 43.9)
+        .map(([name, r]) => `${name} ${r.width}x${r.height}`))
+      expect(small).toEqual([])
+      expect(await smallText(page)).toEqual([])
+    })
+  }
+}
+
+test('lettering stays 13px or more either side of each drawing breakpoint', async ({ page }) => {
+  await open(page)
+  for (const width of [639, 640, 679, 680, 959, 960, 1059, 1060, 1099, 1100]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await smallText(page), `at ${width}`).toEqual([])
+    expect(await sideways(page), `at ${width}`).toBe(0)
+  }
+})
+
+test('one h1, and headings in order', async ({ page }) => {
+  await open(page)
+  const levels = await page.locator('h1,h2,h3,h4,h5,h6').evaluateAll(all => all.map(h => Number(h.tagName[1])))
+  expect(levels.filter(l => l === 1)).toHaveLength(1)
+  expect(levels[0]).toBe(1)
+  levels.slice(1).forEach((level, i) => expect(level - levels[i]).toBeLessThanOrEqual(1))
+})
+
+for (const state of ['passing', 'failing', 'stale']) {
+  for (const colorScheme of ['light', 'dark']) {
+    test(`axe is clean on the ${state} build in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+      await open(page, state, state === 'stale' ? 72 * HOUR : HOUR)
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    })
+  }
+}
+
+test('the 404 page is in the same look, unindexed and clean', async ({ page }) => {
+  await open(page, 'passing', HOUR, '/no-such-page')
+  await expect(page.locator('h1')).toHaveText('Meeko Estores')
+  await expect(page.locator('h2')).toHaveText('Page not found')
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex')
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
+
+test('the theme switch changes the look and keeps the choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await open(page)
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const light = await background()
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const dark = await background()
+  expect(dark).not.toBe(light)
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await background()).toBe(dark)
+  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
+})
+
+test('without JavaScript everything reads, the switch is hidden and the device decides', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'dark' })
+  const page = await context.newPage()
+  await page.goto(origin.passing)
+  await expect(page.locator('[data-theme-toggle]')).toBeHidden()
+  await expect(page.locator('.checks li')).toHaveCount(6)
+  for (const part of ['.front', '.checks', '#cart', '#brewq', '#lightrag', '#blue-green', '#skills', '#background', 'footer']) {
+    await expect(page.locator(part)).toBeVisible()
+  }
+  await expect(page.locator('.drawing svg:visible')).toHaveCount(5)
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(20, 20, 19)')
+  await context.close()
+})
+
+test('the trace runs once in view, and not at all with reduced motion', async ({ page }) => {
+  await open(page)
+  await page.locator('#cart .drawing').scrollIntoViewIfNeeded()
+  await expect(page.locator('#cart .drawing')).toHaveClass(/trace/)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await page.locator('#cart .drawing').scrollIntoViewIfNeeded()
+  await expect(page.locator('.trace')).toHaveCount(0)
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  await expect(page.locator('#cart .drawing svg:visible')).toBeVisible()
+})
+
+test('the stale warning appears after 26 hours and not before', async ({ page }) => {
+  const warning = page.getByText('These checks were collected more than 26 hours ago.')
+  await open(page, 'stale', 26 * HOUR - 60_000)
+  await expect(page.locator('.checks li i')).toHaveCount(6)
+  await expect(warning).toHaveCount(0)
+
+  // The clock keeps running after install, so jump well clear of the edge.
+  await page.clock.setSystemTime(made('stale') + 26 * HOUR + 60_000)
+  await page.reload()
+  await expect(warning).toBeVisible()
+  await expect(page.locator('.checks')).toHaveAttribute('data-stale', '')
+  await expect(page.locator('.checks li i')).toHaveCount(0)
+  await expect(page.locator('.checks li').first()).toContainText('was passing at 06:05, Tue 12 Jan')
+})
+
+test('the strip shows the failing state, its note and the sample label', async ({ page }) => {
+  await open(page, 'failing')
+  const first = page.locator('.checks li').first()
+  await expect(first).toHaveClass('failing')
+  await expect(first).toContainText('failing at 06:05, Wed 13 Jan')
+  await expect(first.locator('strong')).toHaveText('An issue is open')
+  await expect(page.locator('.checks small')).toHaveText('sample data')
+  await expect(page.locator('.checks li').last()).toContainText('Last deploy, a1b2c3d')
+})
+
+test('no 404s but the CV, and every reference on the page resolves', async ({ page, request }) => {
+  const missing = []
+  page.on('response', r => { if (r.status() >= 400) missing.push(new URL(r.url()).pathname) })
+  await open(page)
+  await page.waitForLoadState('networkidle')
+  const links = await page.locator('a[href], link[href]').evaluateAll(all => all.map(e => e.getAttribute('href')))
+  for (const href of links.filter(h => h.startsWith('/') && h !== CV)) {
+    expect((await request.get(origin.passing + href)).status(), href).toBe(200)
+  }
+  expect(missing).toEqual([])
+  expect(links.filter(h => h === CV)).toHaveLength(2)
+
+  const broken = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map(e => e.id)
+    const wanted = []
+    for (const e of document.querySelectorAll('*')) {
+      for (const { name, value } of e.attributes) {
+        if (name === 'href' && value.startsWith('#')) wanted.push(value.slice(1))
+        if (name === 'aria-labelledby') wanted.push(...value.split(' '))
+        const url = /^url\(#(.+)\)$/.exec(value)
+        if (url) wanted.push(url[1])
+      }
+    }
+    return { duplicates: ids.filter((id, i) => ids.indexOf(id) !== i), dangling: wanted.filter(id => !ids.includes(id)) }
+  })
+  expect(broken).toEqual({ duplicates: [], dangling: [] })
+})
+
+test('an unlaunched build is private and has no placeholder lines', async ({ page }) => {
+  await open(page)
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex')
+  await expect(page.locator('link[rel=canonical], meta[property^="og:"], meta[name^="twitter:"]')).toHaveCount(0)
+  await expect(page.locator('body')).not.toContainText('to come')
+})
+
+test('HTML, CSS and JS together stay under 100 KB without the font', () => {
+  const root = 'dist-test/passing'
+  const bytes = readdirSync(root, { recursive: true })
+    .filter(file => file === 'index.html' || /\.(css|js)$/.test(file))
+    .reduce((sum, file) => sum + readFileSync(`${root}/${file}`).length, 0)
+  expect(bytes).toBeLessThan(100 * 1024)
+})
