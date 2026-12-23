@@ -1,0 +1,91 @@
+<figure>
+  <figcaption>Deployment and storage</figcaption>
+  <div class="drawing">
+    <svg xmlns="http://www.w3.org/2000/svg" class="diagram wide" viewBox="0 0 900 352" role="img" aria-labelledby="lightrag-wide-title lightrag-wide-desc">
+      <title id="lightrag-wide-title">Deployment and storage</title>
+      <desc id="lightrag-wide-desc">A version tag starts GitHub Actions. OIDC assumes an AWS role. On Ubuntu EC2 the pinned LightRAG container restarts and gets a health check. EC2 reads SSM secrets and syncs storage to S3 every 15 minutes and on shutdown. Terraform creates the AWS resources.</desc>
+      <defs>
+        <marker id="lightrag-wide-arrow" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" markerWidth="12" markerHeight="12" refX="6" refY="4" orient="auto">
+        <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/></marker>
+      </defs>
+      <rect class="frame" x="300" y="5" width="596" height="342"/>
+      <path class="wire" d="M189 170H323" marker-end="url(#lightrag-wide-arrow)"/>
+      <path class="wire" d="M699 88H508V101" marker-end="url(#lightrag-wide-arrow)"/>
+      <path class="wire" d="M437 236V262H696" marker-end="url(#lightrag-wide-arrow)"/>
+      <path class="pulse" pathLength="100" d="M437 236V262H696"/>
+      <g class="node">
+        <rect x="5" y="123" width="184" height="94"/>
+        <path class="rule" d="M5 127h184"/>
+        <text x="97" y="164.5">Version tag</text>
+        <text x="97" y="187.5">GitHub Actions</text>
+      </g>
+      <g class="node core">
+        <rect x="326" y="104" width="222" height="132"/>
+        <path class="rule" d="M326 108h222"/>
+        <text x="437" y="141.5">Ubuntu EC2</text>
+        <text x="437" y="164.5">Restart LightRAG</text>
+        <text x="437" y="187.5">Pinned image</text>
+        <text x="437" y="210.5">Health check</text>
+      </g>
+      <g class="node">
+        <rect x="699" y="56" width="178" height="64"/>
+        <path class="rule" d="M699 60h178"/>
+        <text x="788" y="82.5">SSM</text>
+        <text x="788" y="105.5">Parameter Store</text>
+      </g>
+      <g class="node result">
+        <rect x="699" y="230" width="178" height="64"/>
+        <path class="rule" d="M699 234h178"/>
+        <text x="788" y="268">S3 bucket</text>
+      </g>
+      <text class="edge" x="598" y="30">AWS, Terraform</text>
+      <text class="edge" x="246" y="158">OIDC role</text>
+      <text class="edge" x="603" y="75">Secrets</text>
+      <text class="edge" x="569" y="292.5">Cron, every 15 min</text>
+      <text class="edge" x="569" y="315.5">systemd, shutdown</text>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" class="diagram narrow" viewBox="0 0 280 300" role="img" aria-labelledby="lightrag-narrow-title lightrag-narrow-desc">
+      <title id="lightrag-narrow-title">Deployment and storage</title>
+      <desc id="lightrag-narrow-desc">A version tag starts GitHub Actions. OIDC assumes an AWS role. On Ubuntu EC2 the pinned LightRAG container restarts and gets a health check. EC2 reads SSM secrets and syncs storage to S3 every 15 minutes and on shutdown. Terraform creates the AWS resources.</desc>
+      <defs>
+        <marker id="lightrag-narrow-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="6" refY="4" orient="auto">
+        <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/></marker>
+      </defs>
+      <rect class="frame" x="3" y="81" width="274" height="215" rx="0"/>
+      <path class="wire" d="M42 46V106" marker-end="url(#lightrag-narrow-arrow)"/>
+      <path class="wire" d="M42 239V174" marker-end="url(#lightrag-narrow-arrow)"/>
+      <path class="wire" d="M154 171V236" marker-end="url(#lightrag-narrow-arrow)"/>
+      <path class="pulse" pathLength="100" d="M154 171V236"/>
+      <g class="node">
+        <rect x="27" y="4" width="226" height="42" rx="0"/>
+        <path class="rule" d="M27 7h226"/>
+        <text x="140" y="22">Version tag</text>
+        <text x="140" y="38">GitHub Actions</text>
+      </g>
+      <g class="node core">
+        <rect x="18" y="109" width="244" height="62" rx="0"/>
+        <path class="rule" d="M18 112h244"/>
+        <text x="140" y="129">Ubuntu EC2</text>
+        <text x="140" y="145">Restart LightRAG</text>
+        <text x="140" y="161">Pinned image, Health check</text>
+      </g>
+      <g class="node">
+        <rect x="10" y="239" width="128" height="46" rx="0"/>
+        <path class="rule" d="M10 242h128"/>
+        <text x="74" y="259">SSM Parameter</text>
+        <text x="74" y="275">Store</text>
+      </g>
+      <g class="node result">
+        <rect x="145" y="239" width="124" height="46" rx="0"/>
+        <path class="rule" d="M145 242h124"/>
+        <text x="207" y="267">S3 bucket</text>
+      </g>
+      <text class="edge" x="150" y="100">AWS, Terraform</text>
+      <text class="edge" x="94" y="68">OIDC role</text>
+      <text class="edge" x="86" y="210">Secrets</text>
+      <text class="edge" x="213" y="194">Cron, 15 min</text>
+      <text class="edge" x="213" y="210">systemd on</text>
+      <text class="edge" x="213" y="226">shutdown</text>
+    </svg>
+  </div>
+</figure>

@@ -1,0 +1,28 @@
+name: Tests
+
+# Runs on every pull request. deploy.yml calls it too, so a deploy passes the same checks.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Quickest first, so a mistake shows up before the browsers download.
+      - run: npm test
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:page

@@ -1,0 +1,126 @@
+<figure>
+  <figcaption>Orders and price checks</figcaption>
+  <div class="drawing">
+    <svg xmlns="http://www.w3.org/2000/svg" class="diagram wide" viewBox="0 0 900 310" role="img" aria-labelledby="cart-wide-title cart-wide-desc">
+      <title id="cart-wide-title">Orders and price checks</title>
+      <desc id="cart-wide-desc">Customer orders go to the Astro site and Cloudflare Worker, checked by GitHub Actions after deploys. Square provides prices and checkout. Enquiries go to KV and email. An hourly job checks Square prices and emails Meeko on a repeated mismatch.</desc>
+      <defs>
+        <marker id="cart-wide-arrow" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" markerWidth="12" markerHeight="12" refX="6" refY="4" orient="auto">
+        <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/></marker>
+      </defs>
+      <path class="wire" d="M179 188H352" marker-end="url(#cart-wide-arrow)"/>
+      <path class="pulse" pathLength="100" d="M179 188H352"/>
+      <path class="wire" d="M179 270H352" marker-end="url(#cart-wide-arrow)"/>
+      <path class="wire" d="M545 36H726" marker-end="url(#cart-wide-arrow)"/>
+      <path class="wire" d="M545 118H726" marker-end="url(#cart-wide-arrow)"/>
+      <path class="wire" d="M545 188H726" marker-end="url(#cart-wide-arrow)"/>
+      <path class="pulse" pathLength="100" d="M545 188H726"/>
+      <path class="wire" d="M545 270H726" marker-end="url(#cart-wide-arrow)"/>
+      <g class="node">
+        <rect x="5" y="158" width="174" height="60"/>
+        <path class="rule" d="M5 162h174"/>
+        <text x="92" y="194">Customer</text>
+      </g>
+      <g class="node">
+        <rect x="5" y="240" width="174" height="60"/>
+        <path class="rule" d="M5 244h174"/>
+        <text x="92" y="276">GitHub Actions</text>
+      </g>
+      <g class="node">
+        <rect x="355" y="6" width="190" height="142"/>
+        <path class="rule" d="M355 10h190"/>
+        <text x="450" y="83">Hourly job</text>
+      </g>
+      <g class="node core">
+        <rect x="355" y="158" width="190" height="142"/>
+        <path class="rule" d="M355 162h190"/>
+        <text x="450" y="212">Astro site and</text>
+        <text x="450" y="235">Worker on</text>
+        <text x="450" y="258">Cloudflare</text>
+      </g>
+      <g class="node result">
+        <rect x="729" y="6" width="166" height="60"/>
+        <path class="rule" d="M729 10h166"/>
+        <text x="812" y="42">Email to me</text>
+      </g>
+      <g class="node">
+        <rect x="729" y="82" width="166" height="142"/>
+        <path class="rule" d="M729 86h166"/>
+        <text x="812" y="159">Square</text>
+      </g>
+      <g class="node">
+        <rect x="729" y="240" width="166" height="60"/>
+        <path class="rule" d="M729 244h166"/>
+        <text x="812" y="276">KV and email</text>
+      </g>
+      <text class="edge" x="267" y="178">Orders</text>
+      <text class="edge" x="267" y="260">Post-deploy check</text>
+      <text class="edge" x="637" y="26">Repeat mismatch</text>
+      <text class="edge" x="637" y="108">Compares prices</text>
+      <text class="edge" x="637" y="178">Prices + checkout</text>
+      <text class="edge" x="637" y="260">Enquiries</text>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" class="diagram narrow" viewBox="0 0 280 350" role="img" aria-labelledby="cart-narrow-title cart-narrow-desc">
+      <title id="cart-narrow-title">Orders and price checks</title>
+      <desc id="cart-narrow-desc">Customer orders go to the Astro site and Cloudflare Worker, checked by GitHub Actions after deploys. Square provides prices and checkout. Enquiries go to KV and email. An hourly job checks Square prices and emails Meeko on a repeated mismatch.</desc>
+      <defs>
+        <marker id="cart-narrow-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="6" refY="4" orient="auto">
+        <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/></marker>
+      </defs>
+      <path class="wire" d="M30 46V83" marker-end="url(#cart-narrow-arrow)"/>
+      <path class="pulse" pathLength="100" d="M30 46V83"/>
+      <path class="wire" d="M162 46V83" marker-end="url(#cart-narrow-arrow)"/>
+      <path class="wire" d="M30 130V167" marker-end="url(#cart-narrow-arrow)"/>
+      <path class="pulse" pathLength="100" d="M30 130V167"/>
+      <path class="wire" d="M162 130V167" marker-end="url(#cart-narrow-arrow)"/>
+      <path class="wire" d="M30 246V209" marker-end="url(#cart-narrow-arrow)"/>
+      <path class="wire" d="M66 282V333H214V285" marker-end="url(#cart-narrow-arrow)"/>
+      <g class="node">
+        <rect x="3" y="4" width="126" height="42" rx="0"/>
+        <path class="rule" d="M3 7h126"/>
+        <text x="66" y="30">Customer</text>
+      </g>
+      <g class="node">
+        <rect x="151" y="4" width="126" height="42" rx="0"/>
+        <path class="rule" d="M151 7h126"/>
+        <text x="214" y="22">GitHub</text>
+        <text x="214" y="38">Actions</text>
+      </g>
+      <g class="node core">
+        <rect x="3" y="86" width="274" height="44" rx="0"/>
+        <path class="rule" d="M3 89h274"/>
+        <text x="140" y="105">Astro site and Worker</text>
+        <text x="140" y="121">on Cloudflare</text>
+      </g>
+      <g class="node">
+        <rect x="3" y="170" width="126" height="36" rx="0"/>
+        <path class="rule" d="M3 173h126"/>
+        <text x="66" y="193">Square</text>
+      </g>
+      <g class="node">
+        <rect x="151" y="170" width="126" height="36" rx="0"/>
+        <path class="rule" d="M151 173h126"/>
+        <text x="214" y="193">KV and email</text>
+      </g>
+      <g class="node">
+        <rect x="3" y="246" width="126" height="36" rx="0"/>
+        <path class="rule" d="M3 249h126"/>
+        <text x="66" y="269">Hourly job</text>
+      </g>
+      <g class="node result">
+        <rect x="151" y="246" width="126" height="36" rx="0"/>
+        <path class="rule" d="M151 249h126"/>
+        <text x="214" y="269">Email to me</text>
+      </g>
+      <text class="edge" x="72" y="71">Orders</text>
+      <text class="edge" x="221" y="63">Checks after</text>
+      <text class="edge" x="221" y="79">deploys</text>
+      <text class="edge" x="86" y="147">Prices and</text>
+      <text class="edge" x="86" y="163">checkout</text>
+      <text class="edge" x="214" y="155">Enquiries</text>
+      <text class="edge" x="84" y="223">Compares</text>
+      <text class="edge" x="84" y="239">prices</text>
+      <text class="edge" x="140" y="315">Repeat mismatch</text>
+    </svg>
+  </div>
+</figure>

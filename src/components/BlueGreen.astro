@@ -1,0 +1,27 @@
+---
+import BlueGreenDiagram from './diagrams/BlueGreenDiagram.astro'
+---
+<article id="blue-green">
+  <div class="column">
+    <header>
+      <div class="title"><h3>Blue-green deployment</h3></div>
+    </header>
+    <div class="failure">
+      <h4>When it breaks</h4>
+      <p>If the smoke tests fail, traffic goes back to the previous version, as long as that one is still healthy. The run stays marked as failed.</p>
+    </div>
+    <div class="story">
+      <p>Nginx switches to the new version only after a health check passes.</p>
+      <p>In a Docker load test, no requests failed across 20 switches.</p>
+    </div>
+  </div>
+  <div class="drawings">
+    <BlueGreenDiagram />
+  </div>
+  <div class="project-foot">
+    <p class="tools">Nginx, Bash, Docker, AWS, GitHub Actions</p>
+    <div class="sources">
+      <a class="out" href="https://github.com/Mythicc123/blue-green-deployment">Blue-green on GitHub</a>
+    </div>
+  </div>
+</article>

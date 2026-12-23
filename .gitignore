@@ -1,9 +1,11 @@
-node_modules/
-dist/
 .astro/
+.cloudflare/
+.DS_Store
+.env*
+.playwright-mcp/
+dist-test/
+dist/
+node_modules/
+playwright-report/
 status/current.json
 test-results/
-playwright-report/
-.playwright-mcp/
-.env*
-.DS_Store

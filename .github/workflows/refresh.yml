@@ -1,0 +1,19 @@
+name: Refresh
+
+# Redeploys every four hours so the checks strip stays current.
+# The timer has its own file because GitHub disables scheduled workflows in a public repo after
+# 60 days without activity. With the timer in deploy.yml, that could stop deploys as well.
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  # Called, not started as a separate run, so a failed refresh counts as this timer's failure and sends an email.
+  deploy:
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

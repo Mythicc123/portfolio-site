@@ -1,0 +1,51 @@
+---
+import { Font } from 'astro:assets'
+import '../styles/global.css'
+
+interface Props {
+  title: string
+  description: string
+  index?: boolean
+}
+
+const { title, description, index = true } = Astro.props
+// Astro.site exists only when SITE_URL is set, which is also what allows indexing.
+const launched = index && Astro.site
+const url = launched ? new URL(Astro.url.pathname, Astro.site).href : ''
+const image = launched ? new URL('/link-preview.png', Astro.site).href : ''
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    {!launched && <meta name="robots" content="noindex">}
+    {launched && (
+      <Fragment>
+        <link rel="canonical" href={url}>
+        <meta property="og:type" content="website">
+        <meta property="og:title" content={title}>
+        <meta property="og:description" content={description}>
+        <meta property="og:url" content={url}>
+        <meta property="og:image" content={image}>
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+      </Fragment>
+    )}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script is:inline>
+      // Apply a saved choice before first paint. CSS handles the device default.
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+    <Font cssVariable="--font-overpass" preload />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
