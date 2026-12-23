@@ -1,0 +1,26 @@
+---
+import { formatSydney } from '../lib/status.mjs'
+
+interface Props { status: import('../lib/status.mjs').Status }
+
+const { status } = Astro.props
+const tick = 'M2 8l4 4 8-9'
+const bang = 'M8 2v7m0 4v.2'
+---
+<section class="checks" data-generated-at={status.generated_at}>
+  <header>
+    <h2>Checks</h2>{status.sample && <small>sample data</small>}
+  </header>
+  <ul>
+    {status.signals.map(signal => (
+      <li class={signal.state}>
+        <div><b>{signal.name}</b> <span>{signal.commit ? `${signal.what}, ${signal.commit}` : signal.what}</span></div>
+        <div><i aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={signal.state === 'failing' ? bang : tick} /></svg></i>{signal.state} at <time datetime={signal.checked_at}>{formatSydney(signal.checked_at, status.generated_at)}</time>{signal.note && <strong>{signal.note}</strong>}</div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import '../scripts/stale.js'
+</script>

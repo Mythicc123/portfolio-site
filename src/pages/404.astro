@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro'
+import ThemeToggle from '../components/ThemeToggle.astro'
+---
+<Base title="Page not found, Meeko Estores" description="There is no page at this address." index={false}>
+  <header class="front">
+    <div class="wrap">
+      <div class="masthead">
+        <h1>Meeko Estores</h1>
+        <div class="links">
+          <a href="/">Home</a>
+          <ThemeToggle />
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap missing">
+    <h2>Page not found</h2>
+    <p>There is no page at this address. <a href="/">Go to the home page</a>.</p>
+  </main>
+</Base>

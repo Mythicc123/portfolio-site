@@ -7,3 +7,4 @@ playwright-report/
 .playwright-mcp/
 .env*
 .DS_Store
+dist-test/

@@ -1,0 +1,27 @@
+---
+import LightragDiagram from './diagrams/LightragDiagram.astro'
+---
+<article id="lightrag">
+  <div class="column">
+    <header>
+      <div class="title"><h3>LightRAG on AWS</h3><span>Off between demos</span></div>
+    </header>
+    <div class="failure">
+      <h4>When it breaks</h4>
+      <p>Every deploy ends with a health check. Storage syncs to S3 every 15 minutes and again on shutdown.</p>
+    </div>
+    <div class="story">
+      <p>A RAG pipeline on EC2, built with Terraform. It’s switched off between demos to save money.</p>
+      <p>GitHub Actions signs in through OIDC, so no AWS access keys are stored.</p>
+    </div>
+  </div>
+  <div class="drawings">
+    <LightragDiagram />
+  </div>
+  <div class="project-foot">
+    <p class="tools">AWS, Terraform, Docker, GitHub Actions</p>
+    <div class="sources">
+      <a class="out" href="https://github.com/Mythicc123/lightrag-aws-deployment">LightRAG on GitHub</a>
+    </div>
+  </div>
+</article>

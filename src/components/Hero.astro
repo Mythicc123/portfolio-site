@@ -1,0 +1,53 @@
+---
+import ThemeToggle from './ThemeToggle.astro'
+---
+<header class="front">
+  <div class="wrap">
+    <div class="masthead">
+      <h1>Meeko Estores</h1>
+      <div class="links">
+        <a class="cv" href="/meeko-estores-cv.pdf">CV (PDF)</a>
+        <a class="out" href="https://github.com/Mythicc123">GitHub</a>
+        <a class="out" href="https://www.linkedin.com/in/meeko-estores/">LinkedIn</a>
+        <ThemeToggle />
+      </div>
+    </div>
+    <div class="intro">
+      <p>Software Engineering (Honours) student at UTS in Sydney, working towards DevOps and SRE. I <span class="whole">co-run</span> a coffee cart, aria’spresso, and I built the site that takes its orders and payments.</p>
+      <p class="headline">I also keep it running.</p>
+      <svg class="cup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 358" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
+        <defs>
+          <pattern id="cup-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+            <path d="M2 0V7" stroke-width="3"/>
+          </pattern>
+        </defs>
+        <g transform="rotate(-9 196 200)">
+          <ellipse cx="186" cy="286" rx="172" ry="52" fill="url(#cup-hatch)"/>
+          <ellipse cx="186" cy="273" rx="172" ry="52" fill="var(--blue)"/>
+          <ellipse cx="186" cy="273" rx="148" ry="41" stroke-width="2"/>
+          <ellipse cx="182" cy="268" rx="100" ry="28" fill="currentColor"/>
+          <ellipse cx="182" cy="264" rx="73" ry="21" fill="var(--blue)"/>
+          <path d="M279 159C386 98 406 226 262 243L267 219C363 206 361 140 284 183Z" fill="currentColor"/>
+          <path d="M50 146C52 231 94 274 181 274S310 226 312 146Z" fill="currentColor"/>
+          <path d="M64 169Q86 263 184 263Q133 249 128 180Z" fill="var(--blue)" stroke="none"/>
+          <path d="M70 172Q92 259 193 267L156 177Z" fill="url(#cup-hatch)" stroke="none"/>
+          <ellipse cx="181" cy="145" rx="131" ry="40" fill="var(--blue)"/>
+          <ellipse cx="181" cy="145" rx="118" ry="31" stroke-width="2"/>
+          <path d="M72 157C99 121 259 120 290 157C255 182 102 182 72 157Z" fill="currentColor" stroke="none"/>
+          <path d="M108 154Q131 142 162 145M249 155l13 2" stroke="var(--blue)" stroke-linecap="round"/>
+          <g stroke-linecap="round">
+            <g stroke="var(--blue)" stroke-width="11">
+              <path id="cup-steam" d="M143 132C155 103 111 94 135 61M186 130C209 89 143 76 191 17M221 134C214 111 251 97 233 65"/>
+            </g>
+            <use href="#cup-steam" stroke="currentColor" stroke-width="4.5"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="seeking">
+      <h2>Looking for</h2>
+      <p>A paid internship or entry-level role in DevOps, cloud or software in Sydney. Startups welcome.</p>
+      <p>Full Australian work rights. Graduating mid-2028.</p>
+    </div>
+  </div>
+</header>

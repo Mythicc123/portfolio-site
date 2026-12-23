@@ -1,0 +1,5 @@
+---
+// A link that leaves the page, marked with a drawn arrow.
+const { href } = Astro.props
+---
+<a class="out" href={href}><slot /><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 12 2M3 2h9v9"/></svg></a>

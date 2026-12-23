@@ -1,0 +1,46 @@
+---
+import { existsSync } from 'node:fs'
+import Base from '../layouts/Base.astro'
+import Hero from '../components/Hero.astro'
+import Checks from '../components/Checks.astro'
+import Cart from '../components/Cart.astro'
+import Brewq from '../components/Brewq.astro'
+import Lightrag from '../components/Lightrag.astro'
+import BlueGreen from '../components/BlueGreen.astro'
+import McpServers from '../components/McpServers.astro'
+import Skills from '../components/Skills.astro'
+import Background from '../components/Background.astro'
+import Contact from '../components/Contact.astro'
+import { loadStatus } from '../lib/status.mjs'
+import { CV_FILE, checkLaunch } from '../lib/launch.mjs'
+
+const status = loadStatus()
+checkLaunch({ siteUrl: process.env.SITE_URL, cvExists: existsSync(CV_FILE), sample: status.sample })
+---
+<Base title="Meeko Estores" description="Software Engineering (Honours) student at UTS in Sydney, working towards DevOps and SRE. Looking for a paid internship or entry-level role.">
+  <Hero />
+  <main class="wrap">
+    <Checks status={status} />
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="project-row">
+        <Cart />
+        <Brewq />
+      </div>
+      <div class="project-row">
+        <Lightrag />
+        <BlueGreen />
+      </div>
+      <McpServers />
+    </section>
+    <div class="about">
+      <Skills />
+      <Background />
+    </div>
+  </main>
+  <Contact />
+</Base>
+
+<script>
+  import '../scripts/trace.js'
+</script>

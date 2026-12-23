@@ -1,0 +1,130 @@
+<figure>
+  <figcaption>Switch and rollback</figcaption>
+  <div class="drawing">
+    <svg xmlns="http://www.w3.org/2000/svg" class="diagram wide" viewBox="0 0 900 374" role="img" aria-labelledby="bluegreen-wide-title bluegreen-wide-desc">
+      <title id="bluegreen-wide-title">Switch and rollback</title>
+      <desc id="bluegreen-wide-desc">GitHub Actions builds and tags a Docker image with the commit. On one EC2 server the script locks and starts the inactive slot. Failed health checks leave traffic alone. Nginx switches on success. Failed public smoke tests leave the run failed and switch back only if the previous slot is healthy.</desc>
+      <defs>
+        <marker id="bluegreen-wide-arrow" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" markerWidth="12" markerHeight="12" refX="6" refY="4" orient="auto">
+        <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/></marker>
+      </defs>
+      <rect class="frame" x="224" y="5" width="672" height="272"/>
+      <path class="wire" d="M200 100H258" marker-end="url(#bluegreen-wide-arrow)"/>
+      <path class="wire" d="M459 100H504" marker-end="url(#bluegreen-wide-arrow)"/>
+      <path class="wire" d="M657 100H716" marker-end="url(#bluegreen-wide-arrow)"/>
+      <path class="wire" d="M582 148V176" marker-end="url(#bluegreen-wide-arrow)"/>
+      <path class="wire" d="M795 148V290" marker-end="url(#bluegreen-wide-arrow)"/>
+      <path class="wire" d="M697 329H497" marker-end="url(#bluegreen-wide-arrow)"/>
+      <path class="pulse" pathLength="100" d="M697 329H497"/>
+      <g class="node">
+        <rect x="6" y="52" width="194" height="96"/>
+        <path class="rule" d="M6 56h194"/>
+        <text x="103" y="83">GitHub Actions</text>
+        <text x="103" y="106">Build Docker image</text>
+        <text x="103" y="129">Tag with commit</text>
+      </g>
+      <g class="node">
+        <rect x="261" y="52" width="198" height="96"/>
+        <path class="rule" d="M261 56h198"/>
+        <text x="360" y="94.5">Lock deploy</text>
+        <text x="360" y="117.5">Start inactive slot</text>
+      </g>
+      <g class="node">
+        <rect x="507" y="52" width="150" height="96"/>
+        <path class="rule" d="M507 56h150"/>
+        <text x="582" y="106">Health check</text>
+      </g>
+      <g class="node core">
+        <rect x="719" y="52" width="152" height="96"/>
+        <path class="rule" d="M719 56h152"/>
+        <text x="795" y="94.5">Nginx</text>
+        <text x="795" y="117.5">Switch slots</text>
+      </g>
+      <g class="node">
+        <rect x="507" y="179" width="150" height="72"/>
+        <path class="rule" d="M507 183h150"/>
+        <text x="582" y="209.5">Stop</text>
+        <text x="582" y="232.5">No switch</text>
+      </g>
+      <g class="node">
+        <rect x="697" y="293" width="196" height="72"/>
+        <path class="rule" d="M697 297h196"/>
+        <text x="795" y="323.5">Public smoke</text>
+        <text x="795" y="346.5">tests</text>
+      </g>
+      <g class="node result">
+        <rect x="226" y="293" width="268" height="72"/>
+        <path class="rule" d="M226 297h268"/>
+        <text x="360" y="323.5">Run failed</text>
+        <text x="360" y="346.5">Revert if previous healthy</text>
+      </g>
+      <text class="edge" x="560" y="30">EC2, Blue and green slots</text>
+      <text class="edge" x="688" y="86">Pass</text>
+      <text class="edge" x="544" y="172">Fail</text>
+      <text class="edge" x="586" y="318">Fail</text>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" class="diagram narrow" viewBox="0 0 280 376" role="img" aria-labelledby="bluegreen-narrow-title bluegreen-narrow-desc">
+      <title id="bluegreen-narrow-title">Switch and rollback</title>
+      <desc id="bluegreen-narrow-desc">GitHub Actions builds and tags a Docker image with the commit. On one EC2 server the script locks and starts the inactive slot. Failed health checks leave traffic alone. Nginx switches on success. Failed public smoke tests leave the run failed and switch back only if the previous slot is healthy.</desc>
+      <defs>
+        <marker id="bluegreen-narrow-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="6" refY="4" orient="auto">
+        <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/></marker>
+      </defs>
+      <rect class="frame" x="3" y="58" width="274" height="205" rx="0"/>
+      <path class="wire" d="M35 48V85" marker-end="url(#bluegreen-narrow-arrow)"/>
+      <path class="wire" d="M66 130V149" marker-end="url(#bluegreen-narrow-arrow)"/>
+      <path class="wire" d="M122 172H175" marker-end="url(#bluegreen-narrow-arrow)"/>
+      <path class="wire" d="M66 192V213" marker-end="url(#bluegreen-narrow-arrow)"/>
+      <path class="wire" d="M57 258V305" marker-end="url(#bluegreen-narrow-arrow)"/>
+      <path class="wire" d="M110 331H154" marker-end="url(#bluegreen-narrow-arrow)"/>
+      <path class="pulse" pathLength="100" d="M110 331H154"/>
+      <g class="node">
+        <rect x="11" y="4" width="258" height="44" rx="0"/>
+        <path class="rule" d="M11 7h258"/>
+        <text x="140" y="23">GitHub Actions, Build Docker</text>
+        <text x="140" y="39">image and tag with commit</text>
+      </g>
+      <g class="node">
+        <rect x="18" y="88" width="244" height="42" rx="0"/>
+        <path class="rule" d="M18 91h244"/>
+        <text x="140" y="106">Lock deploy</text>
+        <text x="140" y="122">Start inactive slot</text>
+      </g>
+      <g class="node">
+        <rect x="10" y="152" width="112" height="40" rx="0"/>
+        <path class="rule" d="M10 155h112"/>
+        <text x="66" y="177">Health check</text>
+      </g>
+      <g class="node">
+        <rect x="178" y="152" width="92" height="40" rx="0"/>
+        <path class="rule" d="M178 155h92"/>
+        <text x="224" y="169">Stop</text>
+        <text x="224" y="185">No switch</text>
+      </g>
+      <g class="node core">
+        <rect x="10" y="216" width="112" height="42" rx="0"/>
+        <path class="rule" d="M10 219h112"/>
+        <text x="66" y="234">Nginx</text>
+        <text x="66" y="250">Switch slots</text>
+      </g>
+      <g class="node">
+        <rect x="4" y="308" width="106" height="46" rx="0"/>
+        <path class="rule" d="M4 311h106"/>
+        <text x="57" y="328">Public smoke</text>
+        <text x="57" y="344">tests</text>
+      </g>
+      <g class="node result">
+        <rect x="157" y="292" width="120" height="78" rx="0"/>
+        <path class="rule" d="M157 295h120"/>
+        <text x="217" y="312">Run failed</text>
+        <text x="217" y="328">Revert only if</text>
+        <text x="217" y="344">previous slot</text>
+        <text x="217" y="360">is healthy</text>
+      </g>
+      <text class="edge" x="150" y="77">EC2, Blue and green slots</text>
+      <text class="edge" x="150" y="164">Fail</text>
+      <text class="edge" x="103" y="209">Pass</text>
+      <text class="edge" x="134" y="322">Fail</text>
+    </svg>
+  </div>
+</figure>

@@ -1,0 +1,27 @@
+---
+import CartDiagram from './diagrams/CartDiagram.astro'
+---
+<article id="cart">
+  <header>
+    <div class="title"><h3>aria’spresso</h3><span>In production</span></div>
+    <p>ariaspresso.com.au takes real orders for Sunday pickup. It runs on Astro and Cloudflare Workers, with Square handling payments.</p>
+  </header>
+  <div class="failure">
+    <h4>When it breaks</h4>
+    <p>After each deploy, a check on the live site opens a GitHub issue if something fails and closes it on recovery. An hourly job compares prices with Square and emails me on a repeated mismatch.</p>
+  </div>
+  <div class="story">
+    <p>Customers are charged Square’s catalog price. An idempotency key per basket stops a retried checkout from creating a second order.</p>
+    <p>Unit tests and a build check run on every pull request. Claude Code and Codex write much of the code. I make the design decisions and run it.</p>
+  </div>
+  <div class="drawings">
+    <CartDiagram />
+  </div>
+  <div class="project-foot">
+    <p class="tools">Astro, Cloudflare Workers, Square, TypeScript, GitHub Actions</p>
+    <div class="sources">
+      <a class="out" href="https://ariaspresso.com.au">ariaspresso.com.au</a>
+      <p>The repo is private. I’m happy to walk you through it.</p>
+    </div>
+  </div>
+</article>

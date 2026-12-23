@@ -1,0 +1,35 @@
+---
+import ReleaseDiagram from './diagrams/ReleaseDiagram.astro'
+import AlertDiagram from './diagrams/AlertDiagram.astro'
+---
+<article id="brewq">
+  <div class="column">
+    <header>
+      <div class="title"><h3>brewq</h3><span>Local only</span></div>
+    </header>
+    <div class="failure">
+      <h4>When it breaks</h4>
+      <p>Burn-rate alerts are set up to catch a bad or slow release. Six failure drills are ready to run: bad release, slow release, startup crash, memory leak, node drain, deployment drift.</p>
+    </div>
+    <div class="story">
+      <p>A small Go coffee-order API with its cluster, monitoring and releases in four public repos. It runs on a local three-node kind cluster. There’s no live version to visit.</p>
+      <p>SLO targets: 99.5% availability and 99% of requests within 300 ms.</p>
+    </div>
+  </div>
+  <div class="drawings">
+    <ReleaseDiagram />
+    <AlertDiagram />
+  </div>
+  <div class="project-foot">
+    <p class="tools">Go, Docker, Kubernetes, Helm, Argo CD, Prometheus, Grafana, Alertmanager, GitHub Actions</p>
+    <div class="sources">
+      <a class="out" href="https://github.com/Mythicc123/brewq-gitops#quick-start">brewq quick start</a>
+      <div class="repos">
+        <a class="out" href="https://github.com/Mythicc123/brewq-service">brewq-service</a>
+        <a class="out" href="https://github.com/Mythicc123/brewq-k8s">brewq-k8s</a>
+        <a class="out" href="https://github.com/Mythicc123/brewq-observability">brewq-observability</a>
+        <a class="out" href="https://github.com/Mythicc123/brewq-gitops">brewq-gitops</a>
+      </div>
+    </div>
+  </div>
+</article>

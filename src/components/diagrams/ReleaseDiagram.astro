@@ -1,0 +1,65 @@
+<figure>
+  <figcaption>Release to cluster</figcaption>
+  <div class="drawing">
+    <svg xmlns="http://www.w3.org/2000/svg" class="diagram narrow" viewBox="0 0 280 327" role="img" aria-labelledby="release-narrow-title release-narrow-desc">
+      <title id="release-narrow-title">Release to cluster</title>
+      <desc id="release-narrow-desc">Service CI publishes an image to public GHCR and can open a promotion PR. A push or merge updates brewq-gitops main. Argo CD polls Git and syncs the stack to kind in waves. Kubernetes pulls the image from GHCR.</desc>
+      <defs>
+        <marker id="release-narrow-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="6" refY="4" orient="auto">
+        <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/></marker>
+      </defs>
+      <path class="wire" d="M24 46V94" marker-end="url(#release-narrow-arrow)"/>
+      <path class="wire" d="M127 25H136V84H177V94" marker-end="url(#release-narrow-arrow)"/>
+      <path class="wire" d="M259 46V94" marker-end="url(#release-narrow-arrow)"/>
+      <path class="wire" d="M163 139V176" marker-end="url(#release-narrow-arrow)"/>
+      <path class="pulse" pathLength="100" d="M163 139V176"/>
+      <path class="wire" d="M163 223V261" marker-end="url(#release-narrow-arrow)"/>
+      <path class="pulse" pathLength="100" d="M163 223V261"/>
+      <path class="wire" d="M24 139V261" marker-end="url(#release-narrow-arrow)"/>
+      <g class="node">
+        <rect x="3" y="4" width="124" height="42" rx="0"/>
+        <path class="rule" d="M3 7h124"/>
+        <text x="65" y="22">brewq-service</text>
+        <text x="65" y="38">CI</text>
+      </g>
+      <g class="node">
+        <rect x="145" y="4" width="132" height="42" rx="0"/>
+        <path class="rule" d="M145 7h132"/>
+        <text x="211" y="22">Git push or</text>
+        <text x="211" y="38">PR merge</text>
+      </g>
+      <g class="node">
+        <rect x="3" y="97" width="124" height="42" rx="0"/>
+        <path class="rule" d="M3 100h124"/>
+        <text x="65" y="123">Public GHCR</text>
+      </g>
+      <g class="node">
+        <rect x="145" y="97" width="132" height="42" rx="0"/>
+        <path class="rule" d="M145 100h132"/>
+        <text x="211" y="115">brewq-gitops</text>
+        <text x="211" y="131">main</text>
+      </g>
+      <g class="node core">
+        <rect x="145" y="179" width="132" height="44" rx="0"/>
+        <path class="rule" d="M145 182h132"/>
+        <text x="211" y="198">Argo CD root</text>
+        <text x="211" y="214">Application</text>
+      </g>
+      <g class="node">
+        <rect x="3" y="264" width="274" height="56" rx="0"/>
+        <path class="rule" d="M3 267h274"/>
+        <text x="140" y="289">kind cluster</text>
+        <text x="140" y="305">kps, brewq, brewq-monitoring</text>
+      </g>
+      <text class="edge" x="75" y="67">Publishes</text>
+      <text class="edge" x="75" y="83">image</text>
+      <text class="edge" x="198" y="62">Optional image</text>
+      <text class="edge" x="198" y="78">promotion PR</text>
+      <text class="edge" x="213" y="156">Argo CD</text>
+      <text class="edge" x="213" y="172">polls Git</text>
+      <text class="edge" x="216" y="248">Sync waves</text>
+      <text class="edge" x="80" y="197">Kubernetes</text>
+      <text class="edge" x="80" y="213">pulls image</text>
+    </svg>
+  </div>
+</figure>
