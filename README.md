@@ -38,12 +38,12 @@ If anything is wrong (network, a non-200 answer, an unexpected shape, a bad date
 ## Workflows
 
 - `test.yml` runs the checks above on every pull request.
-- `deploy.yml` runs on a push to `main`: the same tests, then collect the status data, build, and upload to Cloudflare. If a check can't be read, it stops and the old page stays up.
+- `deploy.yml` runs on a push to `main`: the same tests, then collect the status data, build, and upload to Cloudflare. If a check can't be read, it stops and the old page stays up. Last, it checks that the live page and CV match the build.
 - `refresh.yml` runs that deploy every four hours, so the checks strip stays current.
 
 ## Launching
 
-Set `SITE_URL` to the public address. That adds the canonical and link preview tags and allows indexing; without it every page is `noindex`. With it set, the build fails if `public/meeko-estores-cv.pdf` is missing or the status data is a sample.
+`deploy.yml` sets `SITE_URL` to the public address. That adds the canonical and link preview tags and allows indexing; without it every page is `noindex`. With it set, the build fails if `public/meeko-estores-cv.pdf` is missing or the status data is a sample.
 
 The link preview image comes from `node scripts/make-link-preview.mjs`, run after a build.
 

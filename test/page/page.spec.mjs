@@ -184,6 +184,22 @@ test('an unlaunched build is private and has no placeholder lines', async ({ pag
   await expect(page.locator('body')).not.toContainText('to come')
 })
 
+test('a launched build can be found and shared, and its CV opens', async ({ page, request }) => {
+  const site = 'http://localhost:4614'
+  await page.goto(site)
+  await expect(page.locator('meta[name=robots]')).toHaveCount(0)
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://portfolio.example/')
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://portfolio.example/link-preview.png')
+  expect((await request.get(`${site}/link-preview.png`)).headers()['content-type']).toBe('image/png')
+  const links = await page.locator('a.cv').evaluateAll(all => all.map(a => a.href))
+  expect(links).toEqual([site + CV, site + CV])
+  const cv = await request.get(links[0])
+  expect(cv.status()).toBe(200)
+  expect((await cv.body()).subarray(0, 5).toString()).toBe('%PDF-')
+  await page.goto(`${site}/404.html`)
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex')
+})
+
 test('HTML, CSS and JS together stay under 100 KB without the font', () => {
   const root = 'dist-test/passing'
   const bytes = readdirSync(root, { recursive: true })
