@@ -49,6 +49,20 @@ test('a live check started by hand never counts, because it may have checked a p
   assert.equal(live.checked_at, '2027-01-11T10:00:00Z')
 })
 
+test('a hand-started live check counts when its name says production, and never when it says preview', async () => {
+  const byHand = (display_title, conclusion, updated_at) => run({ event: 'workflow_dispatch', display_title, conclusion, updated_at })
+  const { fetch } = fake(() => answer({ workflow_runs: [
+    byHand('Live site check (preview)', 'success', '2027-01-11T14:00:00Z'),
+    byHand('Live site check', 'success', '2027-01-11T13:00:00Z'),
+    byHand('Live site check (production)', 'failure', '2027-01-11T12:00:00Z'),
+    run(),
+  ] }))
+  const { signals } = await collect(fetch)
+  const live = signals.find(s => s.name === 'ariaspresso.com.au')
+  assert.equal(live.state, 'failing')
+  assert.equal(live.checked_at, '2027-01-11T12:00:00Z')
+})
+
 test('only hand-started live checks is an error, not a pass', async () => {
   const { fetch } = fake(url => answer({ workflow_runs: [
     run({ event: url.pathname.includes('live-site-check') ? 'workflow_dispatch' : 'push' }),

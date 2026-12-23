@@ -5,10 +5,13 @@ import { pathToFileURL } from 'node:url'
 import { DEFAULT_STATUS_FILE, isDate, validateStatus } from '../src/lib/status.mjs'
 
 const OWNER = 'Mythicc123'
+const checkedProduction = run => ['push', 'schedule'].includes(run.event) ||
+  (run.event === 'workflow_dispatch' && run.display_title === 'Live site check (production)')
+
 export const SIGNALS = [
-  // A hand-started live check can be pointed at a preview, and the run list doesn't say where it looked.
-  // Runs after a deploy and on the daily timer always check the real site, so only those count.
-  { name: 'ariaspresso.com.au', what: 'Live site check', repo: `${OWNER}/ariaspresso-site`, workflow: 'live-site-check.yml', token: 'STATUS_TOKEN', events: ['push', 'schedule'] },
+  // Runs after a deploy and on the daily timer always check the real site. One started by hand can be
+  // pointed at a preview, so it counts only when its name says production.
+  { name: 'ariaspresso.com.au', what: 'Live site check', repo: `${OWNER}/ariaspresso-site`, workflow: 'live-site-check.yml', token: 'STATUS_TOKEN', counts: checkedProduction },
   ...['brewq-service', 'brewq-k8s', 'brewq-observability', 'brewq-gitops'].map(repo => (
     { name: repo, what: 'CI', repo: `${OWNER}/${repo}`, workflow: 'ci.yml', token: 'GITHUB_TOKEN' }
   )),
@@ -47,14 +50,14 @@ async function getRuns({ repo, workflow, query, token, fetch }) {
 }
 
 /** The newest run (GitHub lists newest first) on main that says passing or failing. */
-export function pickRun(runs, events) {
+export function pickRun(runs, counts = () => true) {
   for (const run of runs) {
     if (!run || typeof run.head_branch !== 'string' || typeof run.status !== 'string') {
       throw new Error('a run had an unexpected shape')
     }
     // A pull request from a fork's own "main" is not this repo's main.
     if (run.head_branch !== 'main' || run.status !== 'completed' || String(run.event).startsWith('pull_request')) continue
-    if (events && !events.includes(run.event)) continue
+    if (!counts(run)) continue
     if (SKIPPED.includes(run.conclusion)) continue
     if (!Object.hasOwn(STATE, run.conclusion)) throw new Error('a run had an unknown conclusion')
     if (!isDate(run.updated_at)) throw new Error('a run had a bad date')
@@ -71,7 +74,7 @@ export async function fetchSignal(signal, { env, fetch }) {
     token: env[signal.token],
     fetch,
   })
-  return { name: signal.name, what: signal.what, ...pickRun(runs, signal.events) }
+  return { name: signal.name, what: signal.what, ...pickRun(runs, signal.counts) }
 }
 
 const shortSha = sha => {

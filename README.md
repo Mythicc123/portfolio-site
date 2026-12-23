@@ -25,7 +25,7 @@ npm run test:page    # builds the sample states and checks them in Chromium and 
 
 ## The checks strip
 
-`scripts/fetch-status.mjs` writes `status/current.json` from GitHub Actions: the newest completed run on `main` that passed or failed for each project, then this site's last deploy. For the live site check, only runs after a deploy or on the daily timer count, because one started by hand can be pointed at a preview. The build reads that file (or `STATUS_FILE`).
+`scripts/fetch-status.mjs` writes `status/current.json` from GitHub Actions: the newest completed run on `main` that passed or failed for each project, then this site's last deploy. A live site check started by hand can be pointed at a preview, so it counts only when the run's name says production. The build reads that file (or `STATUS_FILE`).
 
 | Variable | Used for |
 | --- | --- |
