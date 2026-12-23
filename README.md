@@ -43,7 +43,7 @@ If anything is wrong (network, a non-200 answer, an unexpected shape, a bad date
 
 ## Launching
 
-`deploy.yml` sets `SITE_URL` to the public address. That adds the canonical and link preview tags and allows indexing; without it every page is `noindex`. With it set, the build fails if `public/meeko-estores-cv.pdf` is missing or the status data is a sample.
+`deploy.yml` sets `SITE_URL` to the public address, https://meeko.ariaspresso.com.au. The domain is attached to the Worker in Cloudflare rather than in `cloudflare.config.ts`, so the deploy key needs no access to DNS. Setting `SITE_URL` adds the canonical and link preview tags and allows indexing; without it every page is `noindex`. With it set, the build fails if `public/meeko-estores-cv.pdf` is missing or the status data is a sample.
 
 The link preview image comes from `node scripts/make-link-preview.mjs`, run after a build.
 
