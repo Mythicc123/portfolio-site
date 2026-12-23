@@ -38,6 +38,24 @@ for (const conclusion of ['cancelled', 'skipped', 'neutral', 'stale', 'action_re
   })
 }
 
+test('a live check started by hand never counts, because it may have checked a preview', async () => {
+  const { fetch } = fake(() => answer({ workflow_runs: [
+    run({ event: 'workflow_dispatch', updated_at: '2027-01-11T12:00:00Z' }),
+    run({ event: 'schedule', conclusion: 'failure' }),
+  ] }))
+  const { signals } = await collect(fetch)
+  const live = signals.find(s => s.name === 'ariaspresso.com.au')
+  assert.equal(live.state, 'failing')
+  assert.equal(live.checked_at, '2027-01-11T10:00:00Z')
+})
+
+test('only hand-started live checks is an error, not a pass', async () => {
+  const { fetch } = fake(url => answer({ workflow_runs: [
+    run({ event: url.pathname.includes('live-site-check') ? 'workflow_dispatch' : 'push' }),
+  ] }))
+  await assert.rejects(collect(fetch), /ariaspresso\.com\.au: no usable run/)
+})
+
 test('runs from other branches, unfinished runs and pull requests are ignored', () => {
   const picked = pickRun([
     run({ head_branch: 'dev', conclusion: 'failure' }),
