@@ -24,7 +24,7 @@ jobs:
       cancel-in-progress: false
     env:
       CF_SEND_TELEMETRY: 'false'
-      SITE_URL: https://portfolio-site.ariaspresso.workers.dev
+      SITE_URL: https://meeko.ariaspresso.com.au
     steps:
       - uses: actions/checkout@v7
         with:
