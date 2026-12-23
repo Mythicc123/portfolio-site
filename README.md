@@ -35,6 +35,12 @@ npm run test:page    # builds the sample states and checks them in Chromium and 
 
 If anything is wrong (network, a non-200 answer, an unexpected shape, a bad date, no usable run), the script exits with an error, names the signal and writes nothing, so an existing file stays as it was. The page is static, so it also compares the visitor's clock with the collection time and says so when the data is more than 26 hours old.
 
+## Workflows
+
+- `test.yml` runs the checks above on every pull request.
+- `deploy.yml` runs on a push to `main`: the same tests, then collect the status data, build, and upload to Cloudflare. If a check can't be read, it stops and the old page stays up.
+- `refresh.yml` runs that deploy every four hours, so the checks strip stays current.
+
 ## Launching
 
 Set `SITE_URL` to the public address. That adds the canonical and link preview tags and allows indexing; without it every page is `noindex`. With it set, the build fails if `public/meeko-estores-cv.pdf` is missing or the status data is a sample.
