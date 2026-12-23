@@ -149,6 +149,23 @@ test('the strip shows the failing state, its note and the sample label', async (
   await expect(page.locator('.checks li').last()).toContainText('Last deploy, a1b2c3d')
 })
 
+test('a check that didn’t finish gets the warning mark and colour, not a tick', async ({ page }) => {
+  const look = item => item.evaluate(li => ({ mark: li.querySelector('path').getAttribute('d'), color: getComputedStyle(li.querySelector('i')).color }))
+  await open(page, 'failing')
+  const [failing, unfinished, passing] = [0, 1, 2].map(i => page.locator('.checks li').nth(i))
+  await expect(unfinished).toHaveClass('unfinished')
+  await expect(unfinished).toContainText('didn’t finish at 19:42, Sun 10 Jan')
+  expect(await look(unfinished)).toEqual(await look(failing))
+  expect(await look(unfinished)).not.toEqual(await look(passing))
+})
+
+test('on a stale page a check that didn’t finish doesn’t read "was didn’t finish"', async ({ page }) => {
+  await open(page, 'failing', 72 * HOUR)
+  await expect(page.locator('.checks li').nth(1)).toContainText('didn’t finish at')
+  await expect(page.locator('.checks li').nth(1)).not.toContainText('was')
+  await expect(page.locator('.checks li').first()).toContainText('was failing at')
+})
+
 test('no 404s but the CV, and every reference on the page resolves', async ({ page, request }) => {
   const missing = []
   page.on('response', r => { if (r.status() >= 400) missing.push(new URL(r.url()).pathname) })

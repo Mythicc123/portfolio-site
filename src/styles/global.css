@@ -121,7 +121,7 @@ button { cursor: pointer; padding: 0; background: none; border: none; font: inhe
 .checks li { border-top: 1px solid var(--rule); padding: 9px 0; line-height: 1.32 }
 .checks small,.checks span { font-size: 14px; color: var(--muted) }
 .checks li div+div { font-size: 16px; color: var(--ok); font-variant-numeric: tabular-nums }
-.checks .failing div+div { color: var(--warn) }
+.checks .failing div+div,.checks .unfinished div+div { color: var(--warn) }
 .checks i { font-style: normal; margin-right: 6px }
 .checks svg { vertical-align: -.06em }
 .checks strong { display: block }

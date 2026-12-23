@@ -28,13 +28,43 @@ const env = { STATUS_TOKEN: 'status-secret', GITHUB_TOKEN: 'github-secret' }
 const collect = (fetch, over = {}) => collectStatus({ env, fetch, now: NOW, ...over })
 
 for (const [conclusion, state] of [['success', 'passing'], ['failure', 'failing'], ['timed_out', 'failing'], ['startup_failure', 'failing']]) {
-  test(`${conclusion} is ${state}`, () => assert.equal(pickRun([run({ conclusion })]).state, state))
+  test(`${conclusion} is ${state}`, async () => assert.equal((await pickRun([run({ conclusion })])).state, state))
 }
 
-for (const conclusion of ['cancelled', 'skipped', 'neutral', 'stale', 'action_required']) {
-  test(`${conclusion} is skipped for the next older run`, () => {
-    const picked = pickRun([run({ conclusion, updated_at: '2027-01-11T12:00:00Z' }), run({ conclusion: 'failure' })])
+for (const conclusion of ['skipped', 'neutral', 'stale', 'action_required']) {
+  test(`${conclusion} is skipped for the next older run`, async () => {
+    const picked = await pickRun([run({ conclusion, updated_at: '2027-01-11T12:00:00Z' }), run({ conclusion: 'failure' })])
     assert.deepEqual(picked, { state: 'failing', checked_at: '2027-01-11T10:00:00Z' })
+  })
+}
+
+// GitHub says "cancelled" for a run that hit its time limit, one stopped by hand, and one replaced while it waited.
+// The jobs tell them apart: one that began has steps.
+const cancelledFirst = jobs => url => {
+  if (!url.pathname.includes('/brewq-k8s/')) return answer({ workflow_runs: [run()] })
+  if (url.pathname.endsWith('/jobs')) return jobs()
+  return answer({ workflow_runs: [run({ id: 77, conclusion: 'cancelled', updated_at: '2027-01-11T12:00:00Z' }), run()] })
+}
+const k8s = async jobs => {
+  const { fetch, calls } = fake(cancelledFirst(jobs))
+  const { signals } = await collect(fetch)
+  return { signal: signals.find(s => s.name === 'brewq-k8s'), calls }
+}
+
+test('a cancelled run that had started is unfinished, and never hides behind an older pass', async () => {
+  const { signal, calls } = await k8s(() => answer({ jobs: [{ steps: [{ name: 'Set up job' }] }, { steps: [] }] }))
+  assert.deepEqual(signal, { name: 'brewq-k8s', what: 'CI', state: 'unfinished', checked_at: '2027-01-11T12:00:00Z' })
+  const asked = calls.filter(c => c.url.pathname.endsWith('/jobs'))
+  assert.equal(asked.length, 1)
+  assert.equal(asked[0].url.pathname, '/repos/Mythicc123/brewq-k8s/actions/runs/77/jobs')
+  assert.equal(asked[0].options.headers.authorization, 'Bearer github-secret')
+})
+
+for (const [label, jobs] of [['no jobs', []], ['jobs without steps', [{ steps: [] }, {}]]]) {
+  test(`a cancelled run with ${label} never started, so the next older run counts`, async () => {
+    const { signal } = await k8s(() => answer({ jobs }))
+    assert.equal(signal.state, 'passing')
+    assert.equal(signal.checked_at, '2027-01-11T10:00:00Z')
   })
 }
 
@@ -70,8 +100,8 @@ test('only hand-started live checks is an error, not a pass', async () => {
   await assert.rejects(collect(fetch), /ariaspresso\.com\.au: no usable run/)
 })
 
-test('runs from other branches, unfinished runs and pull requests are ignored', () => {
-  const picked = pickRun([
+test('runs from other branches, runs still going and pull requests are ignored', async () => {
+  const picked = await pickRun([
     run({ head_branch: 'dev', conclusion: 'failure' }),
     run({ status: 'in_progress', conclusion: null }),
     run({ event: 'pull_request', conclusion: 'failure' }),
@@ -130,7 +160,7 @@ test('any other build takes the newest successful push deploy', async () => {
   assert.equal(calls[0].options.headers.authorization, 'Bearer github-secret')
 })
 
-const onBrewq = response => url => url.pathname.includes('/brewq-k8s/') ? response() : answer({ workflow_runs: [run()] })
+const onBrewq = response => url => url.pathname.includes('/brewq-k8s/') ? response(url) : answer({ workflow_runs: [run()] })
 const broken = {
   'a network error': () => { throw new TypeError('Headers.append: "Bearer status-secret" is invalid') },
   'a non-200 answer': () => answer({ message: 'secret body' }, 403),
@@ -142,6 +172,9 @@ const broken = {
   'a date that does not exist': () => answer({ workflow_runs: [run({ updated_at: '2027-02-30T10:00:00Z' })] }),
   'no runs': () => answer({ workflow_runs: [] }),
   'only skipped runs': () => answer({ workflow_runs: [run({ conclusion: 'skipped' })] }),
+  'a cancelled run without an id': () => answer({ workflow_runs: [run({ conclusion: 'cancelled' }), run()] }),
+  'jobs that cannot be read': url => url.pathname.endsWith('/jobs') ? answer({ message: 'secret body' }, 403) : answer({ workflow_runs: [run({ id: 77, conclusion: 'cancelled' }), run()] }),
+  'jobs in an unexpected shape': url => url.pathname.endsWith('/jobs') ? answer({ secret: 'body' }) : answer({ workflow_runs: [run({ id: 77, conclusion: 'cancelled' }), run()] }),
 }
 
 for (const [label, response] of Object.entries(broken)) {
