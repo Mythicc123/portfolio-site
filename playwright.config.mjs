@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const builds = { passing: 4611, failing: 4612, stale: 4613 }
+const builds = { passing: 4611, failing: 4612, stale: 4613, launched: 4614 }
 
 export default defineConfig({
   testDir: 'test/page',
