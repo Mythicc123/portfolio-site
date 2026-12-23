@@ -277,6 +277,7 @@ footer .wrap { justify-content: space-between }
 @media (max-width:359px) { .skills-table th { padding-right: 6px } }
 
 /* Page not found */
+.front .masthead:last-child .links { border-bottom: 0 }
 .missing { padding-top: 48px }
 .missing h2 { margin-bottom: 12px }
 .missing a { color: var(--accent) }

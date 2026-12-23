@@ -3,7 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config'
 export default defineConfig({
   // The launch switch: see src/lib/launch.mjs.
   site: process.env.SITE_URL || undefined,
-  // Keep the spaces between inline elements as they are written.
+  // HTML-aware compression, so the spaces between inline elements survive.
   compressHTML: true,
   devToolbar: { enabled: false },
   fonts: [{

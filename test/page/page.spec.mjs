@@ -31,11 +31,11 @@ const smallText = page => page.evaluate(() => {
   return found
 })
 
-for (const state of ['passing', 'failing']) {
+for (const state of ['passing', 'failing', 'stale']) {
   for (const width of [320, 375, 768, 1280]) {
     test(`${state} at ${width}: no sideways scroll, 44px targets, no small text`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
-      await open(page, state)
+      await open(page, state, state === 'stale' ? 72 * HOUR : HOUR)
       expect(await sideways(page)).toBe(0)
       const small = await page.locator('a:visible, button:visible').evaluateAll(all => all
         .map(e => [e.textContent.trim(), e.getBoundingClientRect()])
