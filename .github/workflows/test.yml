@@ -11,6 +11,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Playwright's own image, with the browsers already in it. When Playwright is updated,
+    # change this version to match package-lock.json, or it won't find its browsers.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-resolute
+      options: --user 1001
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -21,8 +26,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Quickest first, so a mistake shows up before the browsers download.
+      # Quickest first, so a mistake shows up before the browser tests.
       - run: npm test
       - run: npm run check
-      - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:page
