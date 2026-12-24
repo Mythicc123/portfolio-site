@@ -11,7 +11,7 @@ import CartDiagram from './diagrams/CartDiagram.astro'
     <p>After each deploy, a check on the live site opens a GitHub issue if something fails and closes it on recovery. An hourly job compares prices with Square and emails me on a repeated mismatch.</p>
   </div>
   <div class="story">
-    <p>Customers are charged Square’s catalog price. An idempotency key per basket stops a retried checkout from creating a second order.</p>
+    <p>Menu drinks are charged at Square’s catalog price, and specials at the price set on the site. An idempotency key per basket stops a retried checkout from creating a second order.</p>
     <p>Unit tests and a build check run on every pull request. Claude Code and Codex write much of the code. I make the design decisions and run it.</p>
   </div>
   <div class="drawings">
