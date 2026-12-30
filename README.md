@@ -35,6 +35,10 @@ npm run test:page    # builds the sample states and checks them in Chromium and 
 
 If anything is wrong (network, a non-200 answer, an unexpected shape, a bad date, no usable run), the script exits with an error, names the signal and writes nothing, so an existing file stays as it was. The page is static, so it also compares the visitor's clock with the collection time and says so when the data is more than 26 hours old.
 
+## The answer test
+
+The LightRAG card reads `src/data/lightrag-answer-test.json`, and the questions and replies are in `docs/lightrag-answer-test-2026-12-30.md`. The build fails when a run fact (date, versions, models, details or questions) is missing.
+
 ## Workflows
 
 - `test.yml` runs the checks above on every pull request.
