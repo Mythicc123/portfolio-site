@@ -1,0 +1,47 @@
+---
+import Outcomes from './Outcomes.astro'
+// Keep the two paths side by side in the phone dialog. Each entry names its
+// box and the incoming wire, shared with the full drawings.
+const columns = [
+  [
+    ['git', '', 'Git push or', 'PR merge'],
+    ['main', 'merge', 'brewq-gitops', 'main'],
+    ['argo', 'poll', 'Argo CD root', 'Application'],
+    ['kind', 'sync', 'kind cluster'],
+  ],
+  [
+    ['traffic', '', 'brewq-traffic'],
+    ['pods', 'traffic', 'brewq pods'],
+    ['monitor', 'metrics', 'ServiceMonitor'],
+    ['prom', 'scrape', 'Prometheus'],
+    ['rules', 'evaluate', 'Recording and', 'alerting rules'],
+    ['alert', 'fire', 'Alertmanager'],
+  ],
+]
+---
+<svg class="diagram" viewBox="0 0 280 348" aria-hidden="true">
+  <defs>
+    <marker id="drill-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="6" refY="4" orient="auto">
+      <path d="M0 0Q3 3 8 4Q3 5 0 8L2 4Z"/>
+    </marker>
+  </defs>
+  {columns.map((column, i) => column.map(([box, route, title, line], j) => {
+    const gap = i ? 60 : 100
+    const wire = `M64 ${42-gap}V-3`
+    return (
+      <g transform={`translate(${i ? 149 : 3} ${3 + j * gap})`}>
+        {route && <>
+          <path class="wire" d={wire} marker-end="url(#drill-arrow)"/>
+          <path class="travel" data-route={route} pathLength="100" d={wire}/>
+        </>}
+        <g data-box={box} class:list={['node', { core: box === 'argo' || box === 'prom', result: box === 'alert' }]}>
+          <rect width="128" height="42"/>
+          <path class="rule" d="M0 3h128"/>
+          <text x="64" y={line ? 18 : 26}>{title}</text>
+          {line && <text x="64" y="34">{line}</text>}
+          {box === 'pods' && <Outcomes x={5} y={14} />}
+        </g>
+      </g>
+    )
+  }))}
+</svg>

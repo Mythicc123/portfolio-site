@@ -39,6 +39,10 @@ If anything is wrong (network, a non-200 answer, an unexpected shape, a bad date
 
 The LightRAG card reads `src/data/lightrag-answer-test.json`, and the questions and replies are in `docs/lightrag-answer-test-2026-12-30.md`. The build fails when a run fact (date, versions, models, details or questions) is missing.
 
+## The release drill
+
+The replay on the brewq card reads `src/data/brewq-drill.json`: one recorded run of the bad release drill in `brewq-gitops`, in Sydney time. To show a newer run, change that file. The build fails when a time is missing or out of order, or when the request counts don't match the story the replay tells.
+
 ## Workflows
 
 - `test.yml` runs the checks above on every pull request.
