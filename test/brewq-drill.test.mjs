@@ -55,7 +55,9 @@ test('a bad date or link throws', () => {
 })
 
 test('request counts that do not match the story throw', () => {
-  assert.throws(() => validateDrill(requests({ bad_release: { sent: 20, failed: 0 } })), /bad_release/)
+  for (const failed of [0, 20]) {
+    assert.throws(() => validateDrill(requests({ bad_release: { sent: 20, failed } })), /bad_release needs some/)
+  }
   assert.throws(() => validateDrill(requests({ after_rollback: { sent: 40, failed: 1 } })), /after_rollback/)
   assert.throws(() => validateDrill(requests({ bad_release: { sent: 20, failed: 21 } })), /bad_release/)
   assert.throws(() => validateDrill(requests({ after_rollback: undefined })), /after_rollback/)

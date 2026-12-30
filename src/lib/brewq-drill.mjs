@@ -34,8 +34,9 @@ export function validateDrill(data) {
       fail(`menu_requests.${name} needs whole numbers for sent and failed`)
     }
   }
-  // The replay says requests fail and then all work again, so the record has to say so too.
-  if (!data.menu_requests.bad_release.failed) fail('menu_requests.bad_release has no failures')
+  // The replay shows some requests failing, then all of them working, so the record has to say so too.
+  const bad = data.menu_requests.bad_release
+  if (!bad.failed || bad.failed === bad.sent) fail('menu_requests.bad_release needs some failures and some successes')
   if (data.menu_requests.after_rollback.failed) fail('menu_requests.after_rollback still has failures')
   return data
 }
