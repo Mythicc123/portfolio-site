@@ -233,3 +233,29 @@ test('HTML, CSS and JS together stay under 100 KB without the font', () => {
     .reduce((sum, file) => sum + readFileSync(`${root}/${file}`).length, 0)
   expect(bytes).toBeLessThan(100 * 1024)
 })
+
+test('project index links straight to the five results without JavaScript', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+  try {
+    await page.goto(origin.passing)
+    const links = page.getByRole('navigation', { name: 'Jump to a project' }).getByRole('link')
+    const evidence = [
+      ['cart', 'real orders for Sunday pickup'],
+      ['brewq', 'Six failure drills are ready to run'],
+      ['lightrag', 'no AWS access keys are stored'],
+      ['blue-green', 'no requests failed across 20 switches'],
+      ['mcp', 'Four TypeScript servers'],
+    ]
+    expect(await links.count()).toBe(evidence.length)
+    for (const [index, [id, fact]] of evidence.entries()) {
+      const link = links.nth(index)
+      await expect(link).toHaveAttribute('href', '#' + id)
+      await link.click()
+      const project = page.locator('#' + id)
+      await expect(project).toBeInViewport()
+      await expect(project).toContainText(fact)
+    }
+  } finally {
+    await page.close()
+  }
+})
