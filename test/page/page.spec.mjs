@@ -247,6 +247,8 @@ test('project index links straight to the five results without JavaScript', asyn
       ['mcp', 'Four TypeScript servers'],
     ]
     expect(await links.count()).toBe(evidence.length)
+    // The space matters where the grid doesn't: copied text, a search result, a page read without its styles.
+    expect(await links.first().evaluate((el) => el.textContent)).toBe('aria’spresso Sunday orders taken online')
     for (const [index, [id, fact]] of evidence.entries()) {
       const link = links.nth(index)
       await expect(link).toHaveAttribute('href', '#' + id)
