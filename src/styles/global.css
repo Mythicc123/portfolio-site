@@ -116,7 +116,7 @@ button { cursor: pointer; padding: 0; background: none; border: none; font: inhe
 /* Checks */
 .checks { margin-top: 24px }
 .checks header { gap: 6px 12px; padding-bottom: 10px; justify-content: space-between }
-.checks ul,#background ul { padding: 0; list-style: none }
+.checks ul,#background ul,.answer-test ul { padding: 0; list-style: none }
 .checks ul { display: grid; grid-template-columns: repeat(3,1fr); column-gap: 3% }
 .checks li { border-top: 1px solid var(--rule); padding: 9px 0; line-height: 1.32 }
 .checks small,.checks span { font-size: 14px; color: var(--muted) }
@@ -151,9 +151,12 @@ article header { container-type: inline-size }
 #cart .failure { font-size: clamp(23px,2.32vw,38px) }
 .story p+p { margin-top: .8em }
 .tools { color: var(--muted); font-size: 16px; line-height: 1.4 }
+.answer-test { margin-top: 32px }
+.answer-test h4 { font-size: 1.1em; font-weight: 800; margin-bottom: 5px }
+.answer-test p { color: var(--muted); font-size: 15px; line-height: 1.4; margin-top: 10px }
 .sources { margin-top: 6px }
-.sources a,#mcp a,.skills-table a { color: var(--accent) }
-.sources>a,#mcp a { font-weight: 700 }
+.sources a,.answer-test a,#mcp a,.skills-table a { color: var(--accent) }
+.sources>a,.answer-test a,#mcp a { font-weight: 700 }
 .repos { font-size: 16px; column-gap: 18px }
 #mcp { max-width: none; margin-bottom: clamp(48px,6vw,88px) }
 #mcp a { margin-right: 10px }
@@ -212,6 +215,11 @@ marker path { fill: var(--wire) }
   .column .failure { grid-column: 2; grid-row: 1/3; margin: 0 }
   .column .story { grid-column: 1 }
   .column header { align-self: end }
+  .column .answer-test { grid-column: 1/-1; display: grid; grid-template-columns: 44% 52%; grid-template-rows: auto auto 1fr; column-gap: 4%; align-items: start; margin-top: 12px }
+  .answer-test h4 { grid-column: 1/-1 }
+  .answer-test ul { grid-column: 1; grid-row: 2/span 2 }
+  .answer-test p { grid-column: 2; margin-top: 8px }
+  .answer-test a { grid-column: 2; justify-self: start }
 }
 @media (min-width:1100px) {
   #cart { grid-template-columns: 31% 4% 7% 4% 54%; row-gap: 36px }
@@ -234,6 +242,7 @@ marker path { fill: var(--wire) }
   #cart header p { margin-top: 12px }
   .failure { margin: 24px 0 18px }
   .story p+p { margin-top: 10px }
+  .answer-test { margin-top: 24px }
   figure { max-width: 370px; margin-inline: auto }
 }
 @media (max-width:639px) {
@@ -245,7 +254,7 @@ marker path { fill: var(--wire) }
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: 4% }
 .about h2 { margin-bottom: 20px }
 .skills-table { width: 100%; table-layout: fixed; border-collapse: collapse; line-height: 1.3 }
-.skills-table tr+tr,#background li+li { border-top: 1px solid var(--rule) }
+.skills-table tr+tr,#background li+li,.answer-test li+li { border-top: 1px solid var(--rule) }
 .skills-table th { width: 40%; padding: 10px 12px 10px 0; text-align: left; text-wrap: balance }
 .skills-table td { padding: 0 }
 .skills-table td div { display: flex; flex-wrap: wrap; column-gap: 16px }
@@ -254,8 +263,8 @@ marker path { fill: var(--wire) }
 #background>div>p:first-child { font-size: clamp(20px,1.85vw,26px); line-height: 1.3 }
 #background h3 { margin: 30px 0 5px; font-size: 1.1em }
 #background ul { margin-bottom: 20px }
-#background li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0 }
-#background li b { flex: none; font-variant-numeric: tabular-nums }
+#background li,.answer-test li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0 }
+#background li b,.answer-test li span { flex: none; font-variant-numeric: tabular-nums }
 footer { padding: 42px 0 }
 footer .wrap { justify-content: space-between }
 @media (max-width:959px) {

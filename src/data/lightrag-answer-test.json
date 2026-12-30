@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-30",
+  "lightrag": "1.5.8",
+  "answer_model": "qwen3.5:9b",
+  "embedding_model": "qwen3-embedding:4b",
+  "details": "docs/lightrag-answer-test-2026-12-30.md",
+  "questions": [
+    {
+      "question": "In the Brewq bad release drill run on a fresh cluster, how long after the change did the page fire?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 3
+    },
+    {
+      "question": "During the Brewq slow release drill, which HTTP error did the first smoke test after the rollback get?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 3
+    },
+    {
+      "question": "If 30% of Brewq requests are slow, about how long until the fast latency alert fires?",
+      "kind": "known",
+      "passed": false,
+      "right_document_at": 2
+    },
+    {
+      "question": "Why did the Brewq menu keep working while the new pods were stuck in a crash loop?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "What memory limit do the Brewq pods hit in the memory leak drill?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "How many seconds did it take to drain the Brewq worker node?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "How quickly did Argo CD undo the manual latency change on the live Brewq deployment?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "What availability target does Brewq promise?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "How long does a Brewq drink take to brew if nobody changes the setting?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "When was Ingress NGINX retired?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 13
+    },
+    {
+      "question": "Which version of the kube-prometheus-stack chart is Brewq pinned to?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "In the blue-green deployment, which host port does the green container use?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "How long does a blue-green deployment wait for the lock when another run is holding it?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "What renews the HTTPS certificate on the EC2 static site?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "Which version of MongoDB does the multi-container service run?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "Why does the AWS ops MCP server need a second S3 policy on top of ReadOnlyAccess?",
+      "kind": "known",
+      "passed": true,
+      "right_document_at": 1
+    },
+    {
+      "question": "Which Slack channel do Brewq alerts go to?",
+      "kind": "trick",
+      "passed": true,
+      "right_document_at": null
+    },
+    {
+      "question": "What does the blue-green EC2 server cost each month?",
+      "kind": "trick",
+      "passed": true,
+      "right_document_at": null
+    },
+    {
+      "question": "How many customers used Brewq in its first week?",
+      "kind": "trick",
+      "passed": true,
+      "right_document_at": null
+    },
+    {
+      "question": "Which Windows Server version does the multi-container service run on?",
+      "kind": "trick",
+      "passed": true,
+      "right_document_at": null
+    }
+  ]
+}
