@@ -242,7 +242,7 @@ test('project index links straight to the five results without JavaScript', asyn
     const evidence = [
       ['cart', 'real orders for Sunday pickup'],
       ['brewq', 'Six failure drills are ready to run'],
-      ['lightrag', 'no AWS access keys are stored'],
+      ['lightrag', 'GitHub Actions signs in to AWS through OIDC, so it needs no stored AWS access keys.'],
       ['blue-green', 'no requests failed across 20 switches'],
       ['mcp', 'Four TypeScript servers'],
     ]
