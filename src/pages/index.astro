@@ -23,6 +23,13 @@ checkLaunch({ siteUrl: process.env.SITE_URL, cvExists: existsSync(CV_FILE), samp
     <Checks status={status} />
     <section id="projects">
       <h2>Projects</h2>
+      <nav class="project-list" aria-label="Jump to a project">
+        <a href="#cart"><strong>aria’spresso</strong> Sunday orders taken online</a>
+        <a href="#brewq"><strong>brewq</strong> Six failure drills ready to run</a>
+        <a href="#lightrag"><strong>LightRAG</strong> GitHub uses no stored AWS keys</a>
+        <a href="#blue-green"><strong>Blue-green</strong> 0 failed requests in 20 test switches</a>
+        <a href="#mcp"><strong>mcp-servers</strong> Four TypeScript servers</a>
+      </nav>
       <div class="project-row">
         <Cart />
         <Brewq />
@@ -44,3 +51,10 @@ checkLaunch({ siteUrl: process.env.SITE_URL, cvExists: existsSync(CV_FILE), samp
 <script>
   import '../scripts/trace.js'
 </script>
+
+<style>
+  .project-list { margin-bottom: 20px }
+  .project-list a { display: grid; grid-template-columns: 6.1rem 1fr; justify-content: start; gap: 8px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.3; padding-block: 8px; text-decoration: none }
+  .project-list strong { color: var(--accent); text-decoration: underline; font-size: 16px }
+  .project-list a:hover strong { text-decoration-thickness: 2px }
+</style>
