@@ -171,7 +171,7 @@ test('the LightRAG card shows its answer test and links the questions', async ({
   const card = page.locator('#lightrag .answer-test')
   await expect(card.locator('h4')).toHaveText('Answer test')
   await expect(card.locator('li')).toHaveText(['Known answers 15 of 16 right', 'Trick questions 4 of 4 spotted', 'Right document first 12 of 16'])
-  await expect(card.locator('p')).toHaveText('30 Dec 2026, LightRAG 1.5.8 with qwen3.5:9b, a free model on my Mac. The AWS setup uses a different model, and this test hasn’t run there.')
+  await expect(card.locator('p')).toHaveText('30 Dec 2026, LightRAG 1.5.8 with qwen3.5:9b, a free model on my Mac. The AWS setup used a different model, and this test hasn’t run there.')
   await expect(card.getByRole('link', { name: 'Questions and answers' })).toHaveAttribute('href', 'https://github.com/Mythicc123/portfolio-site/blob/main/docs/lightrag-answer-test-2026-12-30.md')
 })
 
