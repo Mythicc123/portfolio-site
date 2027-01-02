@@ -1,0 +1,138 @@
+---
+import DrillDiagram from './diagrams/DrillDiagram.astro'
+import record from '../data/brewq-drill.json'
+import { brewqDrill } from '../lib/brewq-drill.mjs'
+
+const { date, badRelease, rollback, steps } = brewqDrill(record)
+const intro = `Replays a real drill from ${date}.`
+const note = 'Sped up. The drill ran on a local test cluster that had just been started, so the alert came sooner than it would after hours of traffic.'
+---
+<div class="drill" hidden>
+  <div class="compact-start">
+    <button type="button" class="action">Break it</button>
+    <span>{intro}</span>
+    <small>{note}</small>
+  </div>
+  <div class="replay">
+    <button type="button" class="action">Break it</button>
+    <span class="drill-date">{intro}</span>
+    <div class="clock" hidden>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path class="bang" d="M8 2v7m0 4v.2"/>
+        <path class="tick" d="M2 8l4 4 8-9"/>
+      </svg>
+      <time></time>
+    </div>
+    <small>{note}</small>
+    <div class="report">
+      <div aria-live="polite" aria-atomic="true"></div>
+      <div class="proof">
+        <a href={badRelease}>The bad release</a>
+        <a href={rollback}>The rollback</a>
+      </div>
+    </div>
+    <!-- Stack the actual lines out of sight to size the report in any font or width. -->
+    {steps.map(({ time, hold, boxes, routes, line }) => (
+      <div class="measure" data-time={time} data-duration={hold} data-boxes={boxes} data-routes={routes} data-line={line} aria-hidden="true"></div>
+    ))}
+  </div>
+  <dialog aria-label="brewq release drill">
+    <DrillDiagram />
+    <small>{note}</small>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </dialog>
+</div>
+
+<script>
+  import '../scripts/replay.js'
+</script>
+
+<style is:global>
+  .drill { margin: 24px 0 }
+  .drill small { display: block; font-size: 15px; line-height: 1.4; color: var(--muted) }
+  .compact-start,.replay {
+    display: grid; grid-template-columns: 8em minmax(0,1fr); align-items: center;
+    gap: 12px 16px; line-height: 1.32; container-type: inline-size;
+  }
+  .compact-start { display: none }
+  .drill .action {
+    grid-area: 1/1;
+    min-height: 50px; margin: 0; font-weight: 800; font-size: 18px;
+    color: var(--paper); background: var(--blue);
+  }
+  @media (hover:hover) {
+    .drill .action:hover { color: var(--blue); background: var(--hover) }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .drill .action { transition: transform 130ms ease-out }
+    .drill .action:active { transform: scale(.97) }
+  }
+  .replay .drill-date,.clock { grid-area: 1/2 }
+  .replay { grid-template-rows: minmax(52px,auto) auto }
+  .clock:not([hidden]) {
+    display: flex; align-items: center; justify-content: end; gap: 4px;
+    font-size: min(10cqw,52px); font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--signal);
+  }
+  .clock svg { flex: none }
+  #brewq { --signal: var(--warn) }
+  #brewq[data-fix] { --signal: var(--ok) }
+  /* The fix travels in green, but the clock only turns green once requests work again. */
+  #brewq:is([data-step="6"],[data-step="7"]) .clock { --signal: var(--warn) }
+  #brewq:is([data-step="8"],[data-step="9"]) .bang,#brewq:not([data-step="8"],[data-step="9"]) .tick { display: none }
+  .compact-start small,.replay small,.report,.measure { grid-area: 2/1/3/-1; align-self: start }
+  .report,.measure { font-size: 18px }
+  .measure::before { content: attr(data-line) }
+  .measure,#brewq[data-step] .replay :is(.drill-date,small) { visibility: hidden }
+  .proof { display: none; flex-wrap: wrap; column-gap: 16px; font-size: 16px; color: var(--accent) }
+  #brewq[data-step="9"] .proof { display: flex }
+  #brewq[data-step="9"] [aria-live],.measure:last-child { font-weight: 800; color: var(--ok) }
+  .measure:last-child { padding-bottom: 44px }
+  @media (max-width:1099px) {
+    .drill { grid-column: 1/-1; order: 1; margin: 10px 0 0 }
+    .compact-start { display: grid; max-width: 560px }
+    .drill>.replay { display: none }
+  }
+  @media (max-width:679px) {
+    .drill { margin: 24px 0 }
+  }
+  .drill dialog {
+    width: min(100%,430px); max-width: 100%; max-height: 100dvh;
+    padding: 16px min(4vw,20px);
+    border: 0; color: var(--ink); background: var(--page);
+  }
+  .drill dialog::backdrop { background: rgb(0 0 0 / .65) }
+  .drill dialog .diagram { margin-block: 12px; max-width: 355px }
+  .drill form button { font-weight: 700; color: var(--accent) }
+  @media (max-width:399px) {
+    .drill :is(.compact-start,.replay) { grid-template-columns: 7.25em minmax(0,1fr); column-gap: 10px }
+    .drill .action { font-size: 17px }
+    .report,.measure { font-size: 17px }
+  }
+</style>
+
+<style is:global>
+  /* Keep the wires underneath the travelling marks intact. */
+  #brewq .travel { display: none; fill: none; stroke: var(--signal); stroke-width: 4 }
+  #brewq .current rect { fill: var(--node); stroke: var(--signal); stroke-width: 2.6 }
+  #brewq .current text { fill: var(--signal); font-weight: 800 }
+  #brewq .current .rule { stroke: var(--signal); stroke-width: 2 }
+  #brewq[data-mixed] [data-box="pods"] rect { stroke: var(--warn); stroke-width: 2.6 }
+  #brewq .outcomes { display: none }
+  #brewq[data-mixed] .outcomes,#brewq:is([data-step="8"],[data-step="9"]) .outcomes { display: block }
+  #brewq[data-mixed] .outcomes .works,#brewq:not([data-mixed]) .outcomes .error { display: none }
+  @media (prefers-reduced-motion:no-preference) {
+    #brewq .moving,#brewq[data-step] [data-route="traffic"] {
+      display: block; stroke-dasharray: 30 110;
+      animation: carry 360ms ease-out both;
+    }
+    #brewq[data-step] [data-route="traffic"] {
+      stroke: var(--wire); animation: requests 700ms ease-out infinite;
+    }
+    #brewq[data-step="8"] [data-route="traffic"] { stroke: var(--ok) }
+    #brewq[data-step="9"] [data-route="traffic"] { display: none }
+    #brewq[data-hold] .travel { animation-play-state: paused }
+    @keyframes carry { from { stroke-dashoffset: 31 } to { stroke-dashoffset: -101 } }
+    @keyframes requests { from { stroke-dashoffset: 31 } to { stroke-dashoffset: -109 } }
+  }
+</style>

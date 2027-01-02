@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-29",
+  "bad_release": "https://github.com/Mythicc123/brewq-gitops/pull/2",
+  "rollback": "https://github.com/Mythicc123/brewq-gitops/pull/3",
+  "times": {
+    "merged": "23:19:25",
+    "on_cluster": "23:20:51",
+    "failing": "23:21:15",
+    "pending": "23:22:07",
+    "firing": "23:24:09",
+    "rollback_started": "23:24:13",
+    "rollback_merged": "23:24:54",
+    "recovered": "23:25:07"
+  },
+  "menu_requests": {
+    "bad_release": { "sent": 20, "failed": 11 },
+    "after_rollback": { "sent": 40, "failed": 0 }
+  }
+}

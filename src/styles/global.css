@@ -290,3 +290,12 @@ footer .wrap { justify-content: space-between }
 .missing { padding-top: 48px }
 .missing h2 { margin-bottom: 12px }
 .missing a { color: var(--accent) }
+
+/* brewq's entrance uses the existing once-in-view observer independently of playback. */
+@media (prefers-reduced-motion:no-preference) {
+  #brewq .trace .wire {
+    stroke-dasharray: 100;
+    animation: draw-wire 560ms ease-out;
+  }
+  @keyframes draw-wire { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
+}

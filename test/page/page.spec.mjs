@@ -1,11 +1,14 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync, readdirSync } from 'node:fs'
+import { brewqDrill } from '../../src/lib/brewq-drill.mjs'
 
 const origin = { passing: 'http://localhost:4611', failing: 'http://localhost:4612', stale: 'http://localhost:4613' }
 const made = state => Date.parse(JSON.parse(readFileSync(`test/fixtures/${state}.json`, 'utf8')).generated_at)
 const HOUR = 60 * 60 * 1000
 const CV = '/meeko-estores-cv.pdf'
+const drill = brewqDrill(JSON.parse(readFileSync('src/data/brewq-drill.json', 'utf8')))
+const { steps } = drill
 
 // The clock is set before the page loads, so the fixtures never age.
 async function open(page, state = 'passing', age = HOUR, path = '/') {
@@ -102,6 +105,7 @@ test('without JavaScript everything reads, the switch is hidden and the device d
   const page = await context.newPage()
   await page.goto(origin.passing)
   await expect(page.locator('[data-theme-toggle]')).toBeHidden()
+  await expect(page.locator('#brewq button:visible')).toHaveCount(0)
   await expect(page.locator('.checks li')).toHaveCount(6)
   for (const part of ['.front', '.checks', '#cart', '#brewq', '#lightrag', '.answer-test', '#blue-green', '#skills', '#background', 'footer']) {
     await expect(page.locator(part)).toBeVisible()
@@ -123,6 +127,92 @@ test('the trace runs once in view, and not at all with reduced motion', async ({
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
   await expect(page.locator('#cart .drawing svg:visible')).toBeVisible()
 })
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`brewq waits for a rollback and replays the drill with motion set to ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await open(page)
+    await page.clock.pauseAt(made('passing') + 2 * HOUR)
+    const card = page.locator('#brewq')
+    const button = card.locator('.replay button')
+    const line = card.locator('[aria-live="polite"]')
+    await button.focus()
+    await button.press('Enter')
+    const step = async (ms, time, text) => {
+      await page.clock.runFor(ms)
+      await expect(card.locator('time')).toHaveText(time)
+      await expect(line).toHaveText(text)
+      await expect(button).toBeFocused()
+      if (reducedMotion === 'reduce') expect(await card.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+    }
+    for (const { time, hold, line: text } of steps.slice(0, 4)) {
+      await step(0, time, text)
+      await page.clock.runFor(hold)
+    }
+    await step(0, steps[4].time, steps[4].line)
+    await page.clock.fastForward(60_000)
+    await expect(button).toHaveText('Roll it back')
+    await expect(card.locator('time')).toHaveText(steps[4].time)
+    await button.press('Space')
+    for (const { time, hold, line: text } of steps.slice(5, 8)) {
+      await step(0, time, text)
+      await page.clock.runFor(hold)
+    }
+    await step(0, steps[8].time, steps[8].line)
+    await expect(button).toHaveText('Play it again')
+    await expect(card.locator('.proof a')).toHaveText(['The bad release', 'The rollback'])
+    for (const [i, url] of [drill.badRelease, drill.rollback].entries()) {
+      await expect(card.locator('.proof a').nth(i)).toHaveAttribute('href', url)
+    }
+    await button.press('Enter')
+    await expect(card.locator('time')).toHaveText(steps[0].time)
+  })
+}
+
+test('brewq can pause mid-step and resume without skipping a release', async ({ page }) => {
+  await open(page)
+  await page.clock.pauseAt(made('passing') + 2 * HOUR)
+  const button = page.locator('#brewq .replay button')
+  await button.dblclick()
+  await expect(button).toHaveText('Pause')
+  await page.clock.runFor(1800)
+  await button.press('Enter')
+  await page.clock.fastForward(30_000)
+  await expect(button).toHaveText('Resume')
+  await expect(page.locator('#brewq time')).toHaveText(steps[0].time)
+  await button.press('Enter')
+  await page.clock.runFor(500)
+  await expect(page.locator('#brewq time')).toHaveText(steps[1].time)
+})
+
+for (const width of [320, 375, 768, 1280, 1440]) {
+  test(`brewq at ${width}: the replay stays put and fits the screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await open(page)
+    await page.clock.pauseAt(made('passing') + 2 * HOUR)
+    const card = page.locator('#brewq')
+    const start = card.getByRole('button', { name: 'Break it' })
+    await start.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    const position = () => card.evaluate(el => [scrollY, el.getBoundingClientRect().height])
+    const before = await position()
+    await start.click()
+    const player = card.locator('.replay')
+    const top = await player.evaluate(el => el.getBoundingClientRect().top)
+    for (const ms of [0, ...steps.slice(0, 8).map(s => s.hold)]) {
+      await page.clock.runFor(ms)
+      expect(await sideways(page)).toBe(0)
+      expect(await position()).toEqual(before)
+      expect(await player.evaluate(el => el.getBoundingClientRect().top)).toBe(top)
+      if (width < 1100) {
+        await expect(player).toBeInViewport({ ratio: 0.99 })
+        await expect(card.locator('dialog .diagram')).toBeInViewport({ ratio: 0.99 })
+      }
+      if (await player.getByRole('button', { name: 'Roll it back' }).isVisible()) await player.locator('button').click()
+    }
+    await expect(player.locator('button')).toHaveText('Play it again')
+    expect(await smallText(page)).toEqual([])
+  })
+}
 
 test('the stale warning appears after 26 hours and not before', async ({ page }) => {
   const warning = page.getByText('These checks were collected more than 26 hours ago.')

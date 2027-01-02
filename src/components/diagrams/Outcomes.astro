@@ -1,0 +1,7 @@
+---
+const { x, y } = Astro.props
+---
+<g class="outcomes" transform={`translate(${x} ${y})`} fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path class="works" stroke="var(--ok)" d="M2 8l4 4 8-9"/>
+  <path class="error" stroke="var(--warn)" d="M110 2v7m0 4v.2"/>
+</g>

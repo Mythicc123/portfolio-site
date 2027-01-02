@@ -1,6 +1,7 @@
 ---
 import ReleaseDiagram from './diagrams/ReleaseDiagram.astro'
 import AlertDiagram from './diagrams/AlertDiagram.astro'
+import BrewqReplay from './BrewqReplay.astro'
 ---
 <article id="brewq">
   <div class="column">
@@ -9,8 +10,9 @@ import AlertDiagram from './diagrams/AlertDiagram.astro'
     </header>
     <div class="failure">
       <h4>When it breaks</h4>
-      <p>Burn-rate alerts are set up to catch a bad or slow release. Six failure drills are ready to run: bad release, slow release, startup crash, memory leak, node drain, deployment drift.</p>
+      <p>Burn-rate alerts are set up to catch a bad or slow release. There are six failure drills, and each has been run and timed on a local test cluster: bad release, slow release, startup crash, memory leak, node drain, deployment drift.</p>
     </div>
+    <BrewqReplay />
     <div class="story">
       <p>A small Go coffee-order API with its cluster, monitoring and releases in four public repos. It runs on a local three-node kind cluster. There’s no live version to visit.</p>
       <p>SLO targets: 99.5% availability and 99% of requests within 300 ms.</p>
