@@ -23,7 +23,7 @@ const { rows, date, lightrag, answerModel, detailsUrl } = answerTest(data)
       <ul>
         {rows.map(row => <li><b>{row.label}</b> <span>{row.value}</span></li>)}
       </ul>
-      <p>{date}, LightRAG {lightrag} with {answerModel}, a free model on my Mac. The AWS setup uses a different model, and this test hasn’t run there.</p>
+      <p>{date}, LightRAG {lightrag} with {answerModel}, a free model on my Mac. The AWS setup used a different model, and this test hasn’t run there.</p>
       <a class="out" href={detailsUrl}>Questions and answers</a>
     </div>
   </div>
